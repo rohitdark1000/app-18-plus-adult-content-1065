@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Adult Comic Reader</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { background: #0a0a0a; color: white; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+        .glass { background: rgba(255, 255, 255, 0.05); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.1); }
+        .comic-card:active { transform: scale(0.98); }
+        .hidden-view { display: none; }
+        .active-view { display: block; }
+    </style>
+</head>
+<body class="pb-20">
+
+    <!-- Header -->
+    <header class="p-4 flex justify-between items-center sticky top-0 z-50 bg-black/80 backdrop-blur-md">
+        <h1 class="text-xl font-bold tracking-tighter text-purple-500">COMIC<span class="text-white">VAULT</span></h1>
+        <div id="favorites-count" class="text-xs bg-purple-900 px-2 py-1 rounded-full">0 Saved</div>
+    </header>
+
+    <!-- Main Library -->
+    <main id="library-view" class="p-4 grid grid-cols-2 gap-4">
+        <!-- Content injected by JS -->
+    </main>
+
+    <!-- Reader View -->
+    <div id="reader-view" class="hidden-view fixed inset-0 bg-black z-50 overflow-y-auto p-4">
+        <button onclick="closeReader()" class="fixed top-4 left-4 bg-white/10 p-2 rounded-full backdrop-blur-md">✕ Close</button>
+        <div id="reader-content" class="mt-16 flex flex-col items-center gap-4">
+            <h2 id="reader-title" class="text-2xl font-bold"></h2>
+            <div id="reader-pages" class="w-full max-w-sm space-y-4"></div>
+        </div>
+    </div>
+
+    <script>
+        const comics = [
+            { id: 1, title: "Midnight Whispers", pages: 3 },
+            { id: 2, title: "Neon Nights", pages: 4 },
+            { id: 3, title: "Forbidden Archive", pages: 3 },
+            { id: 4, title: "Shadow Realm", pages: 5 }
+        ];
+
+        let favorites = JSON.parse(localStorage.getItem('favs') || '[]');
+
+        function renderLibrary() {
+            const lib = document.getElementById('library-view');
+            lib.innerHTML = comics.map(c => `
+                <div class="comic-card glass p-4 rounded-2xl cursor-pointer" onclick="openReader(${c.id})">
+                    <div class="h-40 bg-gradient-to-br from-purple-900 to-black rounded-lg mb-3 flex items-center justify-center text-4xl">📖</div>
+                    <h3 class="font-semibold text-sm truncate">${c.title}</h3>
+                    <button onclick="event.stopPropagation(); toggleFav(${c.id})" class="mt-2 text-xs ${favorites.includes(c.id) ? 'text-purple-400' : 'text-gray-500'}">
+                        ${favorites.includes(c.id) ? '★ Saved' : '☆ Save'}
+                    </button>
+                </div>
+            `).join('');
+            document.getElementById('favorites-count').innerText = `${favorites.length} Saved`;
+        }
+
+        function toggleFav(id) {
+            if (favorites.includes(id)) favorites = favorites.filter(f => f !== id);
+            else favorites.push(id);
+            localStorage.setItem('favs', JSON.stringify(favorites));
+            renderLibrary();
+        }
+
+        function openReader(id) {
+            const comic = comics.find(c => c.id === id);
+            document.getElementById('reader-title').innerText = comic.title;
+            const pages = document.getElementById('reader-pages');
+            pages.innerHTML = Array.from({length: comic.pages}, (_, i) => `
+                <div class="w-full aspect-[3/4] bg-gray-800 rounded-lg flex items-center justify-center text-gray-500">
+                    Page ${i + 1}
+                </div>
+            `).join('');
+            document.getElementById('reader-view').classList.remove('hidden-view');
+        }
+
+        function closeReader() {
+            document.getElementById('reader-view').classList.add('hidden-view');
+        }
+
+        renderLibrary();
+    </script>
+</body>
+</html>
